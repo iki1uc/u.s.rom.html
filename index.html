@@ -1,0 +1,71 @@
+<!doctype html><html lang="de"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vol.3 · SCSI · Economy</title>
+<style>
+body{background:#04060a;color:#e6efe8;font:14px monospace;margin:0;padding:14px}
+h1{color:#ffd11a;font-size:20px;margin:0} .m{color:#8696a6}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:420px;margin:10px 0}
+button{background:#0b1018;color:#35e6ff;border:1px solid #1f2a38;padding:12px;cursor:pointer;font:inherit}
+button.on{background:#54e28a;color:#000} input,select{background:#0b1018;color:#fff;border:1px solid #1f2a38;padding:8px;font:inherit}
+pre{background:#000;color:#9ee7ff;padding:10px;white-space:pre-wrap}
+</style>
+<h1>vol.3 · )s()c()s()s()(</h1>
+<p class="m">HOME 40 · MITTE 41 · HALT = ZIEL · EYE→BRAIN→PC · 1 Move</p>
+
+<div class="g" id="scsi"></div>
+<p>Seil: <b id="seil">—</b> · Pos bleibt <b>41</b></p>
+
+<p>
+<label>EYE sieht <input id="eye" value="Markt"></label>
+<label>Industrie <input id="a" type="number" value="33" style="width:60px"></label>
+<label>Markt <input id="b" type="number" value="66" style="width:60px"></label>
+<label>Börse <input id="c" type="number" value="99" style="width:60px"></label>
+</p>
+<p>
+<select id="rolle"><option>PRODUZENT</option><option>TRÄGER</option><option>HÄNDLER</option></select>
+<button onclick="move()">PC · 1 MOVE</button>
+<button onclick="halt()">HALT</button>
+</p>
+<pre id="out">Bereit. Ausgang wählen, dann Move.</pre>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id), HOME=40;
+let ausgang=null, kette=[], prev="0000000000000000";
+const fnv=(s,x)=>{for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(16).padStart(8,"0")};
+const H=s=>fnv(s,2166136261)+fnv(s,0x9747b28c);
+function zeuge(t){const i=kette.length,x=i+" · "+t,h=H(prev+"|"+x);kette.push(h.slice(0,8)+" ← "+prev.slice(0,6)+" "+x);prev=h;}
+
+// SCSI: 9 Ausgänge 37-45, 3 Seile, Mitte 41 bleibt
+[37,38,39,40,41,42,43,44,45].forEach((v,i)=>{
+  const b=document.createElement("button");
+  b.textContent=(i+1)+" → "+v;
+  b.onclick=()=>{ausgang=v;
+    document.querySelectorAll("#scsi button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    $("seil").textContent="abc"[i/3|0]+" · Ausgang "+(i+1)+" → "+v;
+    zeuge("SCSI "+(i+1)+"→"+v); zeig("Ausgang führt. Mitte bleibt 41.");};
+  $("scsi").appendChild(b);
+});
+
+// Kern: 2u / const, gedeckelt HOME 40
+const zwei=(x,y)=>({roh:(x+y)/2,wert:Math.min((x+y)/2,HOME),diff:Math.abs(x-y)});
+
+function move(){
+  if(!ausgang) return zeig("HALT · erst SCSI Ausgang wählen");
+  const a=+$("a").value,b=+$("b").value,c=+$("c").value;
+  if([a,b,c].some(isNaN)) return zeig("HALT · Zahl fehlt, nichts geraten");
+  const e=zwei(a,b), m=zwei(b,c), ern=a+b+c;
+  zeuge("MOVE "+$("rolle").value+" EYE="+$("eye").value+" ern="+ern);
+  zeig(
+`EYE sieht: ${$("eye").value}
+BRAIN hält: 729→81→9→3→1 · HOME 40
+PC tut 1 Move als ${$("rolle").value} über SCSI → ${ausgang}
+Industrie/Markt: roh ${e.roh} wert ${e.wert} diff ${e.diff}
+Markt/Börse:     roh ${m.roh} wert ${m.wert} diff ${m.diff}
+ERN ${a}+${b}+${c} = ${ern} Gewicht, Wert gedeckelt 40, Überschuss Zeuge`);
+}
+function halt(){zeuge("HALT = ZIEL");zeig("HALT = ZIEL · Mitte 41 · Zeuge bleibt");}
+function zeig(t){$("out").textContent=t+"\n\nZEUGE:\n"+kette.slice(-8).join("\n");}
+zeuge("START vol.3");
+</script></html>
