@@ -1,0 +1,33 @@
+<div id="rad" style="position:relative;width:280px;height:280px;margin:14px auto"></div>
+<p style="text-align:center">
+<button onclick="wind('W')">W ↑</button>
+<button onclick="wind('A')">A ←</button>
+<button onclick="wind('S')">S ↓</button>
+<button onclick="wind('D')">D →</button>
+</p>
+<p style="text-align:center">Oben landet: <b id="oben">pos.rom.html · MITTE 41</b></p>
+
+<script>
+const ZIELE=["raid.sli.scsi.html","u.s.html","vol.2.html","orbit.rolle.r.html",
+"pos.rom.html","c.t.r.l.html","vol.3.html","vol.4.html","index.html"];
+let dreh=4; // pos.rom oben, Mitte Zuordnung
+const rad=document.getElementById("rad");
+
+function malen(){
+  rad.innerHTML='<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffd11a;font-weight:900">41</div>';
+  ZIELE.forEach((z,i)=>{
+    const w=(i-dreh)*40-90, r=118, b=document.createElement("button");
+    b.textContent=(i+1)+" "+z.replace(".html","");
+    b.style.cssText=`position:absolute;left:${140+r*Math.cos(w*Math.PI/180)-52}px;top:${140+r*Math.sin(w*Math.PI/180)-16}px;width:104px;font-size:11px;padding:6px 2px;${i===dreh?"background:#54e28a;color:#000":""}`;
+    b.onclick=()=>{dreh=i;malen();zeuge("RAD KLICK → "+z);zeig("Übergang → "+z+" · Zeuge geht mit");};
+    rad.appendChild(b);
+  });
+  document.getElementById("oben").textContent=ZIELE[dreh]+" · Ausgang "+(dreh+1)+" → "+(37+dreh);
+}
+function wind(r){ // Wind stößt, Rad dreht genau 1 Schritt
+  dreh=(dreh+({W:-1,A:-2,S:1,D:2}[r])+9)%9;
+  malen(); zeuge("WIND "+r+" → "+ZIELE[dreh]);
+  zeig("Wind "+r+" stößt · Rad 1 Schritt · oben: "+ZIELE[dreh]+" · Mitte bleibt 41");
+}
+malen();
+</script>
